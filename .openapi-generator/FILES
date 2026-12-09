@@ -34,8 +34,10 @@ src/main/java/com/croct/client/export/model/Campaign.java
 src/main/java/com/croct/client/export/model/CampaignDetected.java
 src/main/java/com/croct/client/export/model/Cart.java
 src/main/java/com/croct/client/export/model/CartAbandoned.java
+src/main/java/com/croct/client/export/model/CartChanges.java
 src/main/java/com/croct/client/export/model/CartItem.java
 src/main/java/com/croct/client/export/model/CartModified.java
+src/main/java/com/croct/client/export/model/CartSynced.java
 src/main/java/com/croct/client/export/model/CartViewed.java
 src/main/java/com/croct/client/export/model/CheckoutStarted.java
 src/main/java/com/croct/client/export/model/ClearOperation.java
@@ -65,6 +67,7 @@ src/main/java/com/croct/client/export/model/LocationDetected.java
 src/main/java/com/croct/client/export/model/LocationSource.java
 src/main/java/com/croct/client/export/model/MergeOperation.java
 src/main/java/com/croct/client/export/model/NothingChanged.java
+src/main/java/com/croct/client/export/model/NullableAtomicPatch.java
 src/main/java/com/croct/client/export/model/OperatingSystem.java
 src/main/java/com/croct/client/export/model/Order.java
 src/main/java/com/croct/client/export/model/OrderItem.java
@@ -80,6 +83,7 @@ src/main/java/com/croct/client/export/model/PostViewed.java
 src/main/java/com/croct/client/export/model/ProductAbandoned.java
 src/main/java/com/croct/client/export/model/ProductDetails.java
 src/main/java/com/croct/client/export/model/ProductOrdered.java
+src/main/java/com/croct/client/export/model/ProductQuantity.java
 src/main/java/com/croct/client/export/model/ProductViewed.java
 src/main/java/com/croct/client/export/model/QueryEvaluated.java
 src/main/java/com/croct/client/export/model/Region.java
@@ -89,6 +93,7 @@ src/main/java/com/croct/client/export/model/SessionAttributesChanged.java
 src/main/java/com/croct/client/export/model/SessionClosed.java
 src/main/java/com/croct/client/export/model/SessionMerged.java
 src/main/java/com/croct/client/export/model/SessionResponse.java
+src/main/java/com/croct/client/export/model/SessionSnapshot.java
 src/main/java/com/croct/client/export/model/SessionStarted.java
 src/main/java/com/croct/client/export/model/SessionStatistics.java
 src/main/java/com/croct/client/export/model/SessionWindow.java

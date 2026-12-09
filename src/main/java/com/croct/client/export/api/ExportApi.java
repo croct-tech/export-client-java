@@ -24,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.27.0-SNAPSHOT")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", comments = "Generator version: 7.29.0-SNAPSHOT")
 public class ExportApi {
   private ApiClient apiClient;
 
@@ -114,6 +114,7 @@ public class ExportApi {
    * @param pageSize  (optional)
    * @param cursor  (optional)
    * @param events  (optional)
+   * @param sessionId Filter by one stored session UUID. (optional)
    * @return EventResponse
    * @throws ApiException if fails to make API call
    * @http.response.details
@@ -124,8 +125,8 @@ public class ExportApi {
        <tr><td> 0 </td><td> Request error </td><td>  -  </td></tr>
      </table>
    */
-  public EventResponse exportEvents(@javax.annotation.Nullable Long start, @javax.annotation.Nullable Long end, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable List<EventType> events) throws ApiException {
-    return exportEventsWithHttpInfo(start, end, pageSize, cursor, events).getData();
+  public EventResponse exportEvents(@javax.annotation.Nullable Long start, @javax.annotation.Nullable Long end, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable List<EventType> events, @javax.annotation.Nullable UUID sessionId) throws ApiException {
+    return exportEventsWithHttpInfo(start, end, pageSize, cursor, events, sessionId).getData();
   }
 
   /**
@@ -136,6 +137,7 @@ public class ExportApi {
    * @param pageSize  (optional)
    * @param cursor  (optional)
    * @param events  (optional)
+   * @param sessionId Filter by one stored session UUID. (optional)
    * @return ApiResponse&lt;EventResponse&gt;
    * @throws ApiException if fails to make API call
    * @http.response.details
@@ -146,7 +148,7 @@ public class ExportApi {
        <tr><td> 0 </td><td> Request error </td><td>  -  </td></tr>
      </table>
    */
-  public ApiResponse<EventResponse> exportEventsWithHttpInfo(@javax.annotation.Nullable Long start, @javax.annotation.Nullable Long end, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable List<EventType> events) throws ApiException {
+  public ApiResponse<EventResponse> exportEventsWithHttpInfo(@javax.annotation.Nullable Long start, @javax.annotation.Nullable Long end, @javax.annotation.Nullable Integer pageSize, @javax.annotation.Nullable String cursor, @javax.annotation.Nullable List<EventType> events, @javax.annotation.Nullable UUID sessionId) throws ApiException {
     // Query parameters
     List<Pair> localVarQueryParams = new ArrayList<>(
             apiClient.parameterToPairs("", "start", start)
@@ -155,6 +157,7 @@ public class ExportApi {
     localVarQueryParams.addAll(apiClient.parameterToPairs("", "pageSize", pageSize));
     localVarQueryParams.addAll(apiClient.parameterToPairs("", "cursor", cursor));
     localVarQueryParams.addAll(apiClient.parameterToPairs("multi", "events", events));
+    localVarQueryParams.addAll(apiClient.parameterToPairs("", "sessionId", sessionId));
 
     String localVarAccept = apiClient.selectHeaderAccept("application/json", "application/problem+json");
     String localVarContentType = apiClient.selectHeaderContentType();

@@ -8,7 +8,7 @@ info:
     name: MIT
     url: https://choosealicense.com/licenses/mit
   title: Croct Export
-  version: 0.9.0
+  version: 0.10.0
 servers:
 - description: Production endpoint
   url: https://api.croct.io/export
@@ -66,6 +66,15 @@ paths:
           items:
             $ref: "#/components/schemas/EventType"
           type: array
+        style: form
+      - description: Filter by one stored session UUID.
+        explode: true
+        in: query
+        name: sessionId
+        required: false
+        schema:
+          format: uuid
+          type: string
         style: form
       responses:
         "2XX":
@@ -308,6 +317,16 @@ paths:
       - application/problem+json
 components:
   parameters:
+    EventSessionFilter:
+      description: Filter by one stored session UUID.
+      explode: true
+      in: query
+      name: sessionId
+      required: false
+      schema:
+        format: uuid
+        type: string
+      style: form
     WindowStart:
       explode: true
       in: query
@@ -455,7 +474,9 @@ components:
           nullable: true
           type: string
       required:
+      - customId
       - id
+      - name
       type: object
     AudienceMatched:
       allOf:
@@ -467,6 +488,8 @@ components:
             items:
               $ref: "#/components/schemas/Audience"
             type: array
+        required:
+        - audiences
         type: object
         example: null
       type: object
@@ -542,6 +565,12 @@ components:
           description: "The search keywords. Foe example, \"web personalization\""
           nullable: true
           type: string
+      required:
+      - content
+      - medium
+      - name
+      - source
+      - term
       type: object
     CampaignDetected:
       allOf:
@@ -690,6 +719,69 @@ components:
         example: null
       type: object
       example: null
+    CartSynced:
+      allOf:
+      - $ref: "#/components/schemas/EventPayload"
+      - description: An event recording that the latest modifications to a shopping
+          cart were synchronized.
+        properties:
+          cartId:
+            description: The ID that uniquely identifies the shopping cart across
+              the application.
+            format: uuid
+            type: string
+          cart:
+            $ref: "#/components/schemas/Cart"
+          changes:
+            $ref: "#/components/schemas/CartChanges"
+          newCart:
+            description: Whether this was the first time the shopping cart was synchronized.
+            type: boolean
+        required:
+        - cart
+        - cartId
+        - changes
+        - newCart
+        type: object
+        example: null
+      type: object
+      example: null
+    CartChanges:
+      description: A set of changes made to a shopping cart.
+      properties:
+        itemCountDifference:
+          description: "The difference in the number of items in the shopping cart,\
+            \ negative when more items were removed."
+          format: int32
+          type: integer
+        additions:
+          description: The products added to the shopping cart and their quantities.
+          items:
+            $ref: "#/components/schemas/ProductQuantity"
+          type: array
+        removals:
+          description: The products removed from the shopping cart and their quantities.
+          items:
+            $ref: "#/components/schemas/ProductQuantity"
+          type: array
+      required:
+      - additions
+      - itemCountDifference
+      - removals
+      type: object
+    ProductQuantity:
+      description: The selected quantity of a product.
+      properties:
+        product:
+          $ref: "#/components/schemas/ProductDetails"
+        quantity:
+          description: The number of units of the selected product.
+          format: int32
+          type: integer
+      required:
+      - product
+      - quantity
+      type: object
     CartViewed:
       allOf:
       - $ref: "#/components/schemas/EventPayload"
@@ -785,6 +877,9 @@ components:
           description: "The currency code. For example, USD."
           nullable: true
           type: string
+      required:
+      - code
+      - name
       type: object
     DecrementOperation:
       description: An operation to decrement a number.
@@ -856,6 +951,8 @@ components:
         eventId: eventId
         sessionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         userId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        clientId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        visitorId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         timestamp: 0
         systemTimestamp: 6
         context:
@@ -876,6 +973,14 @@ components:
           description: The internal ID of the user who originated the event.
           format: uuid
           type: string
+        clientId:
+          description: The client ID assigned to the event.
+          format: uuid
+          type: string
+        visitorId:
+          description: The visitor ID assigned to the event.
+          format: uuid
+          type: string
         timestamp:
           description: "The timestamp when the event was tracked, in milliseconds\
             \ since epoch."
@@ -891,6 +996,7 @@ components:
         payload:
           $ref: "#/components/schemas/EventPayload"
       required:
+      - clientId
       - context
       - eventId
       - payload
@@ -898,6 +1004,7 @@ components:
       - systemTimestamp
       - timestamp
       - userId
+      - visitorId
       type: object
     EventContext:
       description: The context of the client when the event was tracked.
@@ -974,6 +1081,7 @@ components:
           nothingChanged: "#/components/schemas/NothingChanged"
           cartAbandoned: "#/components/schemas/CartAbandoned"
           cartModified: "#/components/schemas/CartModified"
+          cartSynced: "#/components/schemas/CartSynced"
           cartViewed: "#/components/schemas/CartViewed"
           checkoutStarted: "#/components/schemas/CheckoutStarted"
           orderPlaced: "#/components/schemas/OrderPlaced"
@@ -1010,6 +1118,8 @@ components:
         - eventId: eventId
           sessionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           userId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          clientId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          visitorId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           timestamp: 0
           systemTimestamp: 6
           context:
@@ -1021,6 +1131,8 @@ components:
         - eventId: eventId
           sessionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           userId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          clientId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          visitorId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           timestamp: 0
           systemTimestamp: 6
           context:
@@ -1068,6 +1180,7 @@ components:
       - cartAbandoned
       - cartViewed
       - cartModified
+      - cartSynced
       - checkoutStarted
       - orderPlaced
       - nothingChanged
@@ -1106,6 +1219,7 @@ components:
       - CART_ABANDONED
       - CART_VIEWED
       - CART_MODIFIED
+      - CART_SYNCED
       - CHECKOUT_STARTED
       - ORDER_PLACED
       - NOTHING_CHANGED
@@ -1121,8 +1235,8 @@ components:
       description: A geographic location represented by a latitude and longitude coordinates
         pair.
       example:
-        latitude: 5.962133916683182
-        longitude: 5.637376656633329
+        latitude: 5.637376656633329
+        longitude: 2.3021358869347655
       nullable: true
       properties:
         latitude:
@@ -1215,16 +1329,23 @@ components:
           leadId:
             description: An identifier supplied by the application to uniquely identify
               the lead.
+            nullable: true
             type: string
           currency:
             description: The currency in which the lead value is accounted.
+            nullable: true
             type: string
           value:
             description: The total value associated with the lead.
             format: double
+            nullable: true
             type: number
           patch:
-            $ref: "#/components/schemas/AtomicPatch"
+            $ref: "#/components/schemas/NullableAtomicPatch"
+        required:
+        - currency
+        - leadId
+        - value
         type: object
         example: null
       type: object
@@ -1238,6 +1359,8 @@ components:
             description: "The URI of the link. For example, \"https://croct.com/blog/awesome-post\"\
               ."
             type: string
+        required:
+        - link
         type: object
         example: null
       type: object
@@ -1255,13 +1378,13 @@ components:
         district: district
         timeZone: timeZone
         coordinates:
-          latitude: 5.962133916683182
-          longitude: 5.637376656633329
+          latitude: 5.637376656633329
+          longitude: 2.3021358869347655
         currency:
           name: name
           code: code
         phoneCode: phoneCode
-        population: 2
+        population: 7
         postalCode: postalCode
         languages:
         - languages
@@ -1323,12 +1446,14 @@ components:
             \ most spoken to the least spoken. For example, 'pt-br' or 'en-us'."
           items:
             type: string
+          nullable: true
           type: array
         tags:
           description: "A list of tags addressing different aspects of a location.\
             \ For example, 'beach' or 'ocean'."
           items:
             type: string
+          nullable: true
           type: array
         source:
           $ref: "#/components/schemas/LocationSource"
@@ -1340,7 +1465,6 @@ components:
       - district
       - region
       - source
-      - timeZone
       type: object
     LocationContinent:
       description: The continent of the location.
@@ -1409,6 +1533,10 @@ components:
       - type
       - value
       type: object
+    NullableAtomicPatch:
+      allOf:
+      - $ref: "#/components/schemas/AtomicPatch"
+      nullable: true
     NothingChanged:
       allOf:
       - $ref: "#/components/schemas/EventPayload"
@@ -1658,9 +1786,16 @@ components:
           $ref: "#/components/schemas/OrderStatus"
       required:
       - costs
+      - coupon
       - currency
+      - discount
+      - installments
       - orderId
+      - paymentMethod
       - quantity
+      - shippingPrice
+      - status
+      - subtotal
       - taxes
       - total
     Point:
@@ -1784,6 +1919,7 @@ components:
           items:
             nullable: true
             type: string
+          nullable: true
           type: array
         publishTime:
           description: "The timestamp of the post publication, in milliseconds since\
@@ -1797,9 +1933,14 @@ components:
           nullable: true
           type: integer
       required:
+      - authors
+      - categories
       - postId
       - publishTime
+      - tags
       - title
+      - updateTime
+      - url
       type: object
     PostViewed:
       allOf:
@@ -1891,9 +2032,6 @@ components:
             $ref: "#/components/schemas/CartItem"
           cart:
             $ref: "#/components/schemas/Cart"
-        required:
-        - cart
-        - cartItem
         type: object
         example: null
       type: object
@@ -1949,6 +2087,7 @@ components:
       example:
         name: name
         code: code
+      nullable: true
       properties:
         name:
           description: "The subdivision name, non-empty. For example, \"Sao Paulo\"\
@@ -1986,12 +2125,16 @@ components:
       example:
         sessionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         userId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        clientId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        visitorId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         parentId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         externalUserId: externalUserId
         window:
           start: 0
           end: 6
         closeTime: 1
+        expirationTime: 5
+        isClosed: true
         referrer: referrer
         landingPageUrl: landingPageUrl
         campaign:
@@ -2010,13 +2153,13 @@ components:
           district: district
           timeZone: timeZone
           coordinates:
-            latitude: 5.962133916683182
-            longitude: 5.637376656633329
+            latitude: 5.637376656633329
+            longitude: 2.3021358869347655
           currency:
             name: name
             code: code
           phoneCode: phoneCode
-          population: 2
+          population: 7
           postalCode: postalCode
           languages:
           - languages
@@ -2040,9 +2183,9 @@ components:
         attributes:
           key: ""
         statistics:
-          pageViews: 7
-          tabViews: 9
-          orders: 3
+          pageViews: 9
+          tabViews: 3
+          orders: 2
       properties:
         sessionId:
           description: The ID that uniquely identifies the session across the application.
@@ -2050,6 +2193,14 @@ components:
           type: string
         userId:
           description: The ID that uniquely identifies the user across the workspace.
+          format: uuid
+          type: string
+        clientId:
+          description: The client ID assigned to the session.
+          format: uuid
+          type: string
+        visitorId:
+          description: The visitor ID assigned to the session.
           format: uuid
           type: string
         parentId:
@@ -2075,6 +2226,16 @@ components:
             \ if new events arrive before the session is closed."
           format: int64
           type: integer
+        expirationTime:
+          description: "The stored session expiration time in milliseconds since the\
+            \ Unix epoch, or null when unset."
+          format: int64
+          nullable: true
+          type: integer
+        isClosed:
+          description: Whether the session is recorded as closed. This is not inferred
+            from its timestamps.
+          type: boolean
         referrer:
           description: The URI of the content that linked to the page that started
             the session.
@@ -2098,7 +2259,87 @@ components:
         statistics:
           $ref: "#/components/schemas/Session_statistics"
       required:
-      - organizationId
+      - attributes
+      - campaign
+      - client
+      - clientId
+      - closeTime
+      - expirationTime
+      - externalUserId
+      - isClosed
+      - landingPageUrl
+      - location
+      - parentId
+      - referrer
+      - sessionId
+      - statistics
+      - userId
+      - visitorId
+      - window
+      type: object
+    SessionSnapshot:
+      description: "Session identity and timing captured in a session lifecycle event,\
+        \ without summary enrichment."
+      properties:
+        sessionId:
+          description: The ID that uniquely identifies the session across the application.
+          format: uuid
+          type: string
+        userId:
+          description: The ID that uniquely identifies the user across the workspace.
+          format: uuid
+          type: string
+        clientId:
+          description: The client ID assigned to the session.
+          format: uuid
+          type: string
+        visitorId:
+          description: The visitor ID assigned to the session.
+          format: uuid
+          type: string
+        parentId:
+          description: "The ID of the session that superseded this session. Usually,\
+            \ a session receives a parent ID when a user is identified, causing the\
+            \ current anonymous session to end and a new identified session to begin.\
+            \ In this case, the ID of the new session is assigned as the parent ID\
+            \ of the anonymous session."
+          format: uuid
+          nullable: true
+          type: string
+        externalUserId:
+          description: "The external user ID that is used to identify the user on\
+            \ the application side, unique across the workspace. It is always null\
+            \ for anonymous users."
+          nullable: true
+          type: string
+        window:
+          $ref: "#/components/schemas/Session_window"
+        closeTime:
+          description: "The time from which the session is closed for new events,\
+            \ but still may accept late-arriving events. The close time may be extended\
+            \ if new events arrive before the session is closed."
+          format: int64
+          type: integer
+        expirationTime:
+          description: "The session expiration time in milliseconds since the Unix\
+            \ epoch, or null when unset."
+          format: int64
+          nullable: true
+          type: integer
+        isClosed:
+          description: Whether the session was closed when the event was recorded.
+            Older snapshots may omit this field.
+          type: boolean
+      required:
+      - clientId
+      - closeTime
+      - expirationTime
+      - externalUserId
+      - parentId
+      - sessionId
+      - userId
+      - visitorId
+      - window
       type: object
     SessionAttributesChanged:
       allOf:
@@ -2118,7 +2359,7 @@ components:
       - description: An event recording that a session is no longer active.
         properties:
           session:
-            $ref: "#/components/schemas/Session"
+            $ref: "#/components/schemas/SessionSnapshot"
         required:
         - session
         type: object
@@ -2131,12 +2372,12 @@ components:
       - description: An event recording there was a merge between sessions.
         properties:
           session:
-            $ref: "#/components/schemas/Session"
+            $ref: "#/components/schemas/SessionSnapshot"
           mergedSessions:
             description: "The list of sessions that have been merged, ordered from\
               \ oldest to most recent."
             items:
-              $ref: "#/components/schemas/Session"
+              $ref: "#/components/schemas/SessionSnapshot"
             type: array
         required:
         - mergedSessions
@@ -2151,7 +2392,7 @@ components:
       - description: An event recording that a session has started.
         properties:
           session:
-            $ref: "#/components/schemas/Session"
+            $ref: "#/components/schemas/SessionSnapshot"
         required:
         - session
         type: object
@@ -2163,12 +2404,16 @@ components:
         items:
         - sessionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           userId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          clientId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          visitorId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           externalUserId: externalUserId
           window:
             start: 0
             end: 6
           closeTime: 1
+          expirationTime: 5
+          isClosed: true
           referrer: referrer
           landingPageUrl: landingPageUrl
           campaign:
@@ -2187,13 +2432,13 @@ components:
             district: district
             timeZone: timeZone
             coordinates:
-              latitude: 5.962133916683182
-              longitude: 5.637376656633329
+              latitude: 5.637376656633329
+              longitude: 2.3021358869347655
             currency:
               name: name
               code: code
             phoneCode: phoneCode
-            population: 2
+            population: 7
             postalCode: postalCode
             languages:
             - languages
@@ -2217,17 +2462,21 @@ components:
           attributes:
             key: ""
           statistics:
-            pageViews: 7
-            tabViews: 9
-            orders: 3
+            pageViews: 9
+            tabViews: 3
+            orders: 2
         - sessionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           userId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          clientId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          visitorId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           externalUserId: externalUserId
           window:
             start: 0
             end: 6
           closeTime: 1
+          expirationTime: 5
+          isClosed: true
           referrer: referrer
           landingPageUrl: landingPageUrl
           campaign:
@@ -2246,13 +2495,13 @@ components:
             district: district
             timeZone: timeZone
             coordinates:
-              latitude: 5.962133916683182
-              longitude: 5.637376656633329
+              latitude: 5.637376656633329
+              longitude: 2.3021358869347655
             currency:
               name: name
               code: code
             phoneCode: phoneCode
-            population: 2
+            population: 7
             postalCode: postalCode
             languages:
             - languages
@@ -2276,9 +2525,9 @@ components:
           attributes:
             key: ""
           statistics:
-            pageViews: 7
-            tabViews: 9
-            orders: 3
+            pageViews: 9
+            tabViews: 3
+            orders: 2
         nextCursor: nextCursor
       properties:
         items:
@@ -2304,6 +2553,8 @@ components:
           eventId: eventId
           sessionId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           userId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          clientId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          visitorId: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           timestamp: 0
           systemTimestamp: 6
           context:
@@ -2341,6 +2592,7 @@ components:
       type: object
     Size:
       description: A two-dimensional size.
+      nullable: true
       properties:
         width:
           description: The width in pixels.
@@ -2697,7 +2949,7 @@ components:
             description: The external ID of the user.
             type: string
           patch:
-            $ref: "#/components/schemas/AtomicPatch"
+            $ref: "#/components/schemas/NullableAtomicPatch"
         required:
         - externalUserId
         type: object
@@ -2715,6 +2967,7 @@ components:
             $ref: "#/components/schemas/Size"
         required:
         - point
+        - surfaceSize
         type: object
         example: null
       type: object
@@ -2725,7 +2978,9 @@ components:
       - description: An event recording that the user scrolled.
         properties:
           start:
-            $ref: "#/components/schemas/Point"
+            allOf:
+            - $ref: "#/components/schemas/Point"
+            nullable: true
           end:
             $ref: "#/components/schemas/Point"
           surfaceSize:
@@ -2734,6 +2989,9 @@ components:
             $ref: "#/components/schemas/Size"
         required:
         - end
+        - start
+        - surfaceSize
+        - viewportSize
         type: object
         example: null
       type: object
@@ -2769,15 +3027,18 @@ components:
           tabId:
             description: The ID that uniquely identifies the tab across the session.
             format: uuid
+            nullable: true
+            type: string
+          timeZone:
+            description: "The browser time-zone ID, not a UTC offset or the session\
+              \ location time zone. For example, America/Sao_Paulo."
+            nullable: true
             type: string
           url:
             description: The URL of the page that the client was on.
             format: uri
             pattern: ^https?://
             type: string
-        required:
-        - tabId
-        - url
         type: object
         example: null
       type: object
@@ -2890,13 +3151,16 @@ components:
         end:
           format: int64
           type: integer
+      required:
+      - end
+      - start
       type: object
     Session_statistics:
       description: The aggregated statistics of the session.
       example:
-        pageViews: 7
-        tabViews: 9
-        orders: 3
+        pageViews: 9
+        tabViews: 3
+        orders: 2
       properties:
         pageViews:
           description: The total number of page views.
@@ -2910,6 +3174,10 @@ components:
           description: The total number of orders placed.
           format: int32
           type: integer
+      required:
+      - orders
+      - pageViews
+      - tabViews
       type: object
     SlotPersonalized_personalization_slotVersion:
       nullable: true
@@ -2920,6 +3188,9 @@ components:
         minorVersion:
           description: The minor version.
           type: integer
+      required:
+      - majorVersion
+      - minorVersion
       type: object
     SlotPersonalized_personalization_assignedVariant:
       nullable: true
@@ -2932,6 +3203,9 @@ components:
           description: The ID that uniquely identifies the variant.
           format: uuid
           type: string
+      required:
+      - experimentId
+      - variantId
       type: object
     SlotPersonalized_personalization:
       properties:
